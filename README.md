@@ -2,7 +2,7 @@
 
 在 Obsidian 中连接笔记、绘制因果图，改变前提并观察结论的置信度。
 
-[官网与交互演示](https://logicschematic.com/) · [下载最新版本](https://github.com/fengle992/logic-schematic/releases/latest) · [反馈问题](https://github.com/fengle992/logic-schematic/issues)
+[官网与交互演示](https://logicschematic.com/) · [下载最新版本](https://github.com/fengle992/obsidian-logic-schematic/releases/latest) · [反馈问题](https://github.com/fengle992/obsidian-logic-schematic/issues)
 
 Map causal relationships, use note properties and task completion as inputs, and simulate confidence across connected diagrams. Desktop only. No account or payment required.
 
@@ -16,6 +16,8 @@ Map causal relationships, use note properties and task completion as inputs, and
 升级前请备份笔记库，停用插件后覆盖同名运行文件，保留原有 data.json 和逻辑图。需要 Obsidian 1.5.0 或以上版本。
 
 ## 从 ob-logic 迁移
+
+This is the official continuation of [Logic Schematic](https://github.com/fengle992/logic-schematic) by the same author, fengle992. The former community entry (ob-logic) was archived to migrate to the logic-schematic ID. Only this entry is maintained for new installations.
 
 请先备份笔记库并停用旧版。完全退出 Obsidian 后，将旧插件目录 ob-logic 中的 data.json 复制到新目录 logic-schematic，再启用新版。不要同时启用两个版本。逻辑图和笔记无需转换。请重新复制 MCP 配置并检查快捷键。
 
@@ -36,7 +38,7 @@ Disable the old ob-logic plugin before enabling logic-schematic. Back up the vau
 
 Logic Schematic is a visual reasoning plugin for Obsidian. Connect notes, map dependencies, and explore how changes affect a conclusion.
 
-Download Logic Schematic.zip under [Release assets](https://github.com/fengle992/logic-schematic/releases/latest). Extract the logic-schematic folder into your vault’s .obsidian/plugins/ directory, reload Obsidian and enable Logic Schematic in Community plugins. Keep data.json when upgrading. The optional desktop MCP integration is off by default.
+Download Logic Schematic.zip under [Release assets](https://github.com/fengle992/obsidian-logic-schematic/releases/latest). Extract the logic-schematic folder into your vault’s .obsidian/plugins/ directory, reload Obsidian and enable Logic Schematic in Community plugins. Keep data.json when upgrading. The optional desktop MCP integration is off by default.
 
 Optional WebSocket output sends signal values and timestamps to an endpoint you configure. Desktop export writes PDF, PNG or JPG to a location you choose.
 
