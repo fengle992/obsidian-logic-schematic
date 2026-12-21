@@ -12,6 +12,8 @@ const operators = {
   Complement: "COMP",
   Distributor: "DIST",
   Average: "AVG",
+  Min: "MIN",
+  Max: "MAX",
   Minimum: "MIN",
   Maximum: "MAX",
   Reciprocal: "RECIP",
@@ -51,6 +53,7 @@ function parse(xml, types) {
       author: attr(info, "author"),
       description: attr(info, "comments"),
     },
+    bias: ({start:"start",end:"end",balance:"balance"})[attr(settings,"bias").split(".").pop()] || "balance",
     dir:
       {
         bottomToTop: "BT",

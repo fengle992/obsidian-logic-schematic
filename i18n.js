@@ -1,4 +1,7 @@
 const en = {
+  "共享输入的两个汇总点": "Two collectors with shared inputs",
+  "顺向分层（允许局部交叉）": "Follow flow (allow crossings)",
+  "两侧分流（减少交叉）": "Split to sides (fewer crossings)",
   显示节点内运算符: "Show operators inside nodes",
   "在有多个输入的节点内显示 AND、OR 等标签。关闭后不影响计算或独立运算符节点。":
     "Show AND, OR and other labels inside nodes with multiple inputs. Hiding them leaves calculations and standalone operators unchanged.",

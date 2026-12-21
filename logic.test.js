@@ -137,7 +137,7 @@ console.log("Title references and confidence priority passed");
   assert.deepEqual(base(types), types);
   assert.deepEqual(
     domains.map((d) => base().filter((t) => t.domain === d).length),
-    [5, 6, 5, 3, 4, 4, 1],
+    [5, 6, 5, 3, 4, 4, 1, 1],
   );
   assert.equal(legacy.length, 10);
   for (const [i, t] of base().entries()) assert(builtin(t, i).en);
@@ -422,7 +422,7 @@ console.log("Title references and confidence priority passed");
 {
   const { base, isSystem, templateDomains } = require("./domains");
   const types = base();
-  assert.equal(types.filter(isSystem).length, 5);
+  assert.equal(types.filter(isSystem).length, 6);
   assert.equal(templateDomains(types).length, 5);
   assert(
     !templateDomains(

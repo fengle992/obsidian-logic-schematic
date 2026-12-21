@@ -1,10 +1,10 @@
 {
   "name": "logic-schematic",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "",
   "main": "src.js",
   "scripts": {
-    "test": "node layout.test.js && node logic.test.js",
+    "test": "node layout.test.js && node crossings.test.js && node hierarchy.test.js && node logic.test.js && node ai-role.test.js && node mcp-graph.test.js && node mcp-http.test.js",
     "build": "node build.cjs"
   },
   "keywords": [],

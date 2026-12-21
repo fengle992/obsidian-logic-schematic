@@ -41,10 +41,12 @@ async function smoke() {
       (await client.listTools()).tools.map((t) => t.name).sort(),
       [
         "create_graph",
+        "delete_graph",
         "edit_graph",
         "list_graphs",
         "open_graph",
         "read_graph",
+        "rename_graph",
         "simulate_graph",
       ],
     );

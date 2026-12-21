@@ -778,3 +778,12 @@
 .obl-timer-duration > label,
 .obl-timer-duration :is(input, select) { min-width: 0; }
 .obl-timer-duration select { padding-inline-start: 5px; }
+
+.obl .obl-card.obl-ai-role{background:var(--background-primary);border:1.5px solid #967cdb;border-radius:16px;box-shadow:0 3px 10px #4e368211}
+.obl-ai-status{display:inline-block;cursor:pointer;font-size:11px;border-radius:12px;background:#8b68dc22;color:var(--text-normal);padding:3px 9px;margin-top:7px}
+.obl-ai-status.is-done{background:#29b38122}
+.obl-ai-status::before{content:"●";color:#967cdb;margin-right:5px}
+.obl-ai-status.is-done::before{color:#21b881}
+.obl-ai-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;margin-top:6px;color:var(--text-muted);overflow-wrap:anywhere}
+.obl-ai-actions{display:flex;gap:6px;flex-wrap:wrap}
+.obl-ai-report{border-top:1px solid var(--background-modifier-border);padding:14px 0;overflow-wrap:anywhere}

@@ -19,7 +19,7 @@ function fromProperties(props) {
 function resolveNotes(cache, source, d, titleLinks = false) {
   const refs = new Map();
   for (const n of d.nodes) {
-    if (n.junctor) continue;
+    if (n.junctor || require("./ai-role").is(d,n)) continue;
     const targets = titleLinks ? titleRefs(n.title) : [];
     targets.push(parseRef(n.note));
     for (const ref of targets) {

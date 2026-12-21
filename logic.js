@@ -1,3 +1,4 @@
+const ai = require("./ai-role");
 const trigger = require("./trigger");
 const clock = require("./timer");
 const ports = require("./ports");
@@ -113,6 +114,8 @@ function evaluate(d, overrides = new Map()) {
       }
       if (ports.output(d, n) && !ins.length) return signal(1);
     }
+    if (ai.is(d, n) && !overrides.has(id))
+      return signal(ai.value(n, ins.map(([a,w]) => [index.get(a),visit(a),w])));
     if (clock.isTimer(d, n) && !overrides.has(id)) {
       const value = clock.state(n).value;
       scores.set(id, value);
@@ -216,7 +219,7 @@ function evaluate(d, overrides = new Map()) {
       throw Error(tr("节点格式错误"));
     if (
       n.junctor &&
-      (trigger.is(d, n) ||
+      (ai.is(d, n) || trigger.is(d, n) ||
         clock.isTimer(d, n) ||
         isInput(d, n) ||
         ports.input(d, n) ||

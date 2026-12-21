@@ -3,9 +3,9 @@ const {
   StdioClientTransport,
 } = require("@modelcontextprotocol/sdk/client/stdio.js");
 const assert = require("node:assert/strict");
-const config = require("./mcp-config.json").mcpServers["ob-logic"];
+const config = require("./mcp-config.json").mcpServers["logic-schematic"];
 async function run() {
-  const c = new Client({ name: "ob-logic-smoke", version: "1.0.0" });
+  const c = new Client({ name: "logic-schematic-smoke", version: "1.0.0" });
   try {
     await c.connect(new StdioClientTransport(config));
     const names = (await c.listTools()).tools.map((t) => t.name);

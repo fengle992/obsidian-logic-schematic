@@ -11,7 +11,17 @@ function bridge(p, base) {
     token,
     queue = Promise.resolve(),
     clients = new Set();
+  function invoke(name, args, valid) {
+    const job = queue.then(() => {
+      if (!valid() || !server?.listening) throw Error("MCP connection closed");
+      return dispatch(p, name, args, base);
+    });
+    queue = job.catch(() => {});
+    return job;
+  }
+  const web = require("./mcp-http").httpService(p, invoke);
   function stop() {
+    web.stop();
     if (server) {
       server.close();
       server = null;
@@ -51,10 +61,14 @@ function bridge(p, base) {
           .then(async () => {
             if (c.destroyed || token !== key) return;
             try {
-              const result = await dispatch(p, msg.name, msg.args, base);
+              const result = await invoke(
+                msg.name,
+                msg.args,
+                () => !c.destroyed && token === key,
+              );
               c.end(JSON.stringify({ result }));
             } catch (e) {
-              c.end(JSON.stringify({ error: e.message.slice(0, 1600) }));
+              c.end(JSON.stringify({ error: e.message.slice(0, 1600), currentRevision: e.currentRevision }));
             }
           })
           .catch(() => c.destroy());
@@ -89,7 +103,7 @@ function bridge(p, base) {
     config() {
       return {
         mcpServers: {
-          "ob-logic": {
+          "logic-schematic": {
             command: "node",
             args: [path.join(dir, "main.js"), "--logic-schematic-mcp"],
           },

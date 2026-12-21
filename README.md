@@ -54,6 +54,12 @@ Use Node.js 22 or later and run `npm ci`, `npm test`, then `npm run build`. The 
 
 ## Data access
 
-The plugin reads vault notes and indexes locally. Dataview is optional for advanced queries. WebSocket output is off by default. Enabling it sends channel, confidence, state, threshold and timestamp to your configured device. Export writes only to the selected destination. Optional local MCP uses a named pipe or Unix socket and a per-session credential under ~/.ob-logic-mcp outside the vault. Trusted clients can read graph data and optionally edit graphs. Clients may send that data to their AI provider. See [MCP](MCP.md) and [Signals](SIGNALS.md).
+The plugin reads vault notes and indexes locally. Dataview is optional for advanced queries. WebSocket output is off by default. Enabling it sends channel, confidence, state, threshold and timestamp to your configured device. Export writes only to the selected destination. Optional local MCP uses a named pipe or Unix socket and a per-session credential under ~/.logic-schematic-mcp outside the vault. Trusted clients can read graph data and optionally edit graphs. Clients may send that data to their AI provider. See [MCP](MCP.md) and [Signals](SIGNALS.md).
 
-MCP 默认关闭。开启后会在用户主目录的 .ob-logic-mcp 文件夹保存本机会话凭据。升级后请从设置重新复制 MCP 配置。
+MCP 默认关闭。开启后会在用户主目录的 .logic-schematic-mcp 文件夹保存本机会话凭据。升级后请从设置重新复制 MCP 配置。
+
+Optional Streamable HTTP MCP is disabled by default and listens only on 127.0.0.1. It requires a bearer token, shares the Stdio permission setting, and uses Obsidian secret storage when available. For remote access, use SSH forwarding or a trusted HTTPS proxy with explicit Host and Origin allowlists. See [MCP setup](MCP.md).
+
+AI roles are optional. Running a role sends the role instructions, task and connected inputs to the OpenAI-compatible endpoint you configure. Review inputs before running. Your provider may charge for usage.
+
+AI 角色为可选功能。运行时会将角色指令、任务和相连的输入发送至你配置的兼容接口。请先检查输入内容，服务商可能按用量收费。

@@ -1,5 +1,6 @@
 const { extension, extensions, graphName } = require("./graph-files");
 const { addPie, shortcut } = require("./spinner");
+const ai = require("./ai-role");
 const trigger = require("./trigger");
 const clock = require("./timer");
 const ports = require("./ports"),
@@ -10,7 +11,7 @@ const { tr, setLanguage, getLanguage } = require("./i18n");
 const { defaults, SettingsTab, destination } = require("./settings");
 const { Plugin, TextFileView, Modal, Notice, setIcon } = require("obsidian");
 const dagre = require("@dagrejs/dagre");
-const type = "ob-logic",
+const type = "logic-schematic",
   uid = () => crypto.randomUUID();
 function nextLabel(d) {
   const used = new Set(d.nodes.filter((n) => !n.junctor).map((n) => n.title));
@@ -33,6 +34,14 @@ function encode(d) {
   return JSON.stringify(d, null, 2);
 }
 const { evaluate, classify, ops: rawOps } = require("./logic");
+const { explain, describeSelection } = require("./operator-help");
+function operatorButton(parent, gate, action) {
+  const b = button(parent, gate, action);
+  b.removeAttribute("title");
+  b.setAttribute("aria-label",explain(gate));
+  b.setAttribute("data-tooltip-position","top");
+  return b;
+}
 const translatedOps = () =>
   rawOps.map(([key, label]) => {
     const text = tr(label);
@@ -86,6 +95,7 @@ class Editor extends Modal {
     );
     if (n.junctor || system) kind.disabled = true;
     const gate = field(tr("多个前提如何生效"), translatedOps(), n.gate);
+    if (!system) describeSelection(gate);
     if (v.d.version >= 2 && !n.junctor) gate.disabled = true;
     const note = refField(p, v, n.note);
     const save = () => {
@@ -486,7 +496,7 @@ class Logic extends TextFileView {
       card.style.setProperty("--k", cls.color);
       row.createSpan({ text: classLabel(cls, n.kind) });
       if (
-        !trigger.is(d, n) &&
+        !ai.is(d,n) && !trigger.is(d, n) &&
         !clock.isTimer(d, n) &&
         !ports.input(d, n) &&
         !ports.output(d, n) &&
@@ -500,10 +510,10 @@ class Logic extends TextFileView {
       }
       if (
         this.showNodeOperators !== false &&
-        ins.length > 1 &&
+        ins.length > 1 && !ai.is(d,n) &&
         !trigger.is(d, n)
       )
-        button(row, n.gate, () => {
+        operatorButton(row, n.gate, () => {
           this.selected = id;
           this.multi = [];
           this.edge = null;
@@ -532,6 +542,18 @@ class Logic extends TextFileView {
         ].filter(Boolean);
       if (info.length)
         card.createDiv({ cls: "obl-info", text: info.join(" · ") });
+      if(ai.is(d,n)){
+        card.addClass("obl-ai-role");
+        const r=n.ai?.result;
+        const label=r?(value==null?ai.t("输入已变 · 需重跑","Outdated · rerun"):ai.t("已完成","Complete")+" · "+Math.round(value*100)+"%"):ai.t("待运行","Ready");
+        const badge=card.createDiv({cls:"obl-ai-status",text:label});
+        badge.toggleClass("is-done",value!=null);
+        if(r?.text)card.createDiv({cls:"obl-ai-snippet",text:String(r.text).slice(0,100)});
+        if(!this.embedded){
+          badge.onclick=e=>{e.stopPropagation();this.selected=id;this.multi=[];this.edge=null;this.highlight();this.show(5)};
+
+        }
+      }
       const isPort =
         trigger.is(d, n) ||
         clock.isTimer(d, n) ||
@@ -598,14 +620,14 @@ class Logic extends TextFileView {
                 ? "?"
                 : "ON"),
         });
-      if ((f.confidence || isPort || dvInput.isInput(d, n)) && !n.junctor)
+      if ((f.confidence || ai.is(d,n) || isPort || dvInput.isInput(d, n)) && !n.junctor)
         addPie(
           this,
           card,
           id,
           value,
           numbers.has(id),
-          isPort || ins.length > 0,
+          ai.is(d,n) || isPort || ins.length > 0,
           this.noteScores.get(id),
         );
       if (n.comment) {
@@ -657,16 +679,18 @@ class Logic extends TextFileView {
             : [];
         this.selected = id;
         this.highlight();
+        if(ai.is(d,n)&&!this.embedded&&!this.multi.length&&!this.openPanels.has(5))this.show(5);
       };
       card.ondblclick = (e) => {
+        if (ai.is(d,n)) return require("./ai-ui").open(this,n);
         if (!e.target.closest("button,textarea")) this.inline(id);
       };
       if (n.junctor) {
         card.empty();
         card.addClass("obl-junction");
         if (n.gate.length > 3) card.addClass("obl-long-gate");
-        card.title = tr("连接点 · ") + n.gate + " · " + (value ?? tr("未定义"));
-        button(card, n.gate, () => {
+        card.removeAttribute("title");
+        operatorButton(card, n.gate, () => {
           this.selected = id;
           this.edge = null;
           this.multi = [];
@@ -778,9 +802,11 @@ class Logic extends TextFileView {
           : values.get(a)
             ? "#299987"
             : "var(--obl-edge, var(--text-faint))";
+      const points = require("./edge-shape").rounded(pts);
+      const arrowSize = require("./edge-shape").arrow(g.node(b),inputs.get(b).length,d.dir);
       const line = svg.createSvg("polyline", {
         attr: {
-          points: pts.map((q) => q.x + "," + q.y).join(" "),
+          points,
           stroke: color,
           "stroke-width": meta?.back ? 4 : 2,
           fill: "none",
@@ -789,7 +815,7 @@ class Logic extends TextFileView {
       });
       const arrow = svg.createSvg("path", {
         attr: {
-          d: "M0 0 L-10 -5 L-10 5 Z",
+          d: arrowSize,
           fill: color,
           transform:
             "translate(" + end.x + " " + end.y + ") rotate(" + angle + ")",
@@ -918,7 +944,7 @@ class Logic extends TextFileView {
       this.stageObserver.observe(card, { box: "border-box" });
     if (fit)
       setTimeout(() => {
-        if (this.stage === s && this.autoFit && s.isConnected) this.fit();
+        if (this.stage === s && this.autoFit && s.isConnected) this.onResize();
       }, 80);
     this.search(false);
     if (fit || !this.z) {
@@ -988,6 +1014,8 @@ function select(p, label, items, val, fn) {
     s.createEl("option", { value: String(value), text }),
   );
   s.value = String(val);
+  if (rawOps.every(([op]) => items.some(([key]) => key === op)))
+    describeSelection(s);
   s.onchange = () => fn(s.value);
   return s;
 }
@@ -1098,6 +1126,9 @@ function toolsBar(v, p) {
   b(tr("删除"), "trash-2", () => v.remove());
   sep();
   b(tr("新建实体"), "plus-circle", () => v.add());
+  const aiButton = b(ai.t("AI 角色","AI roles"),"bot",()=>require("./ai-ui").menu(v,aiButton));
+  aiButton.addClass("obl-signal-ports");
+  aiButton.createSpan({text:ai.t("AI 角色","AI roles")+" ▾"});
   const portButton = b(tr("信号端口"), "arrow-right-left", () => {
     const { Menu } = require("obsidian");
     const menu = new Menu();
@@ -1934,6 +1965,18 @@ Object.assign(Logic.prototype, {
       );
       select(
         p,
+        tr("共享输入的两个汇总点"),
+        [
+          ["forward", tr("顺向分层（允许局部交叉）")],
+          ["sides", tr("两侧分流（减少交叉）")],
+        ],
+        this.flags.twoSided ? "sides" : "forward",
+        (v) => this.commit((x) => {
+          x.display = { ...this.flags, twoSided: v === "sides" };
+        }, true),
+      );
+      select(
+        p,
         tr("排版方式"),
         [
           ["full", tr("全图自动布局")],
@@ -2071,6 +2114,7 @@ Object.assign(Logic.prototype, {
         );
         return;
       }
+      if (ai.is(d,n)) return require("./ai-ui").panel(this,p,n);
       if (isSystem(types[n.kind]))
         p.createDiv({
           cls: "obl-info",
@@ -2213,6 +2257,7 @@ Object.assign(Logic.prototype, {
 
 module.exports = class extends Plugin {
   applyCanvasStyle(view) {
+    view.aiPlugin = this;
     view.titleLinks = this.settings.titleLinks;
     view.showNodeOperators = this.settings.showNodeOperators;
     view.pieMode = this.settings.pieMode;
@@ -2234,6 +2279,17 @@ module.exports = class extends Plugin {
       if (this.settings.mcpMode === "off") this.mcp.stop();
       else this.mcp.start();
     }
+    if (
+      this.mcp &&
+      [
+        "mcpMode",
+        "mcpHttpEnabled",
+        "mcpHttpPort",
+        "allowedHosts",
+        "allowedOrigins",
+      ].some((k) => k in patch)
+    )
+      await this.mcp.web.sync();
     if ("titleLinks" in patch) this.signalHub.schedule();
     if ("showNodeOperators" in patch) {
       for (const embed of this.graphEmbeds || []) embed.schedule();

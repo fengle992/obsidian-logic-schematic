@@ -1,7 +1,7 @@
 {
   "id": "logic-schematic",
   "name": "Logic Schematic",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "minAppVersion": "1.5.0",
   "description": "Map causal relationships, track task completion and simulate confidence changes across linked notes.",
   "author": "fengle992",

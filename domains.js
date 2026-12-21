@@ -6,6 +6,7 @@ const domains = [
   "基于证据的分析",
   "数据输入",
   "数据输出",
+  "AI",
 ];
 // The first nine indices are part of the original file format.
 const catalog = [
@@ -37,6 +38,7 @@ const catalog = [
   [6, "输出端", "Signal Output", "d67f20"],
   [5, "定时器", "Timer", "ae64db"],
   [5, "触发器", "Trigger", "db6843"],
+  [7, "AI 角色", "AI Role", "7961d5"],
 ].map(([group, name, en, color]) => ({
   domain: domains[group],
   name,
@@ -44,6 +46,7 @@ const catalog = [
   color: "#" + color,
 }));
 const systemNames = new Set([
+  "AI Role",
   "Dataview Input",
   "Graph Input",
   "Timer",

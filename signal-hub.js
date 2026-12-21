@@ -178,7 +178,7 @@ class Hub {
       runtimeChanged ||
       JSON.stringify([...old]) !== JSON.stringify([...this.results])
     ) {
-      for (const l of this.app.workspace.getLeavesOfType("ob-logic"))
+      for (const l of this.app.workspace.getLeavesOfType("logic-schematic"))
         l.view.refreshReferences?.();
       for (const fn of this.listeners) fn();
     }

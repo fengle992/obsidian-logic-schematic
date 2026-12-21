@@ -1,13 +1,12 @@
 const dagre = require("@dagrejs/dagre");
 const opposite = { LR: "RL", RL: "LR", TB: "BT", BT: "TB" };
 function layout(g, d, previous, increment) {
+  if (require("./compact-inputs")(g, d)) return;
   const backs = d.edges.filter((e) => e[2]?.back);
-  forwardLayout(
-    g,
-    { ...d, edges: d.edges.filter((e) => !e[2]?.back) },
-    previous,
-    increment,
-  );
+  const forward = { ...d, edges: d.edges.filter((e) => !e[2]?.back) };
+  forwardLayout(g, forward, previous, increment);
+  require("./crossings").improve(g, forward, forwardLayout);
+  require("./hierarchy")(g, forward);
   const horizontal = ["LR", "RL"].includes(d.dir);
   backs.forEach(([a, b], i) => {
     const start = g.node(a),

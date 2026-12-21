@@ -2,6 +2,10 @@ const { PluginSettingTab, Setting, TFolder, Notice } = require("obsidian");
 const { tr } = require("./i18n");
 const defaults = {
   mcpMode: "off",
+  mcpHttpEnabled: false,
+  mcpHttpPort: 18765,
+  allowedHosts: [],
+  allowedOrigins: [],
   showNodeOperators: true,
   titleLinks: true,
   pieMode: "symbol",
@@ -94,7 +98,7 @@ class SettingsTab extends PluginSettingTab {
             }),
         );
       new Setting(c)
-        .setName(tr("通用 MCP 配置"))
+        .setName(tr("通用 MCP 配置") + " (Stdio)")
         .setDesc(p.mcpError || tr("需要 Node.js 18+，使用时请保持本库打开。"))
         .addButton((b) =>
           b.setButtonText(tr("复制配置")).onClick(async () => {
@@ -104,7 +108,9 @@ class SettingsTab extends PluginSettingTab {
             new Notice(tr("已复制 MCP 配置"));
           }),
         );
+      require("./mcp-http-settings")(this, c, p);
     }
+    require("./ai-ui").settings(p,c);
     new Setting(c)
       .setName(tr("标题引用笔记"))
       .setDesc(
