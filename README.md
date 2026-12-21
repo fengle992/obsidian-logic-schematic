@@ -6,22 +6,14 @@
 
 Map causal relationships, use note properties and task completion as inputs, and simulate confidence across connected diagrams. Desktop only. No account or payment required.
 
-## 安装与升级
+## 安装
+
+需要 Obsidian 桌面版 1.5.0 或以上版本。在[社区插件市场](https://community.obsidian.md/plugins/logic-schematic)安装并启用 Logic Schematic，或按照以下步骤手动安装。
 
 1. 在 Releases 的 Assets 中下载 Logic Schematic.zip。请勿选择 GitHub 自动生成的 Source code 压缩包。
 2. 解压后将整个 logic-schematic 文件夹放进目标笔记库的 .obsidian/plugins/ 目录。确认文件路径为 .obsidian/plugins/logic-schematic/manifest.json。
 3. 重新加载 Obsidian，在设置的第三方插件列表中启用 Logic Schematic。
 4. 打开命令面板，执行「Logic Schematic: 新建逻辑图」。在领域面板双击节点类型，创建第一张图。
-
-升级前请备份笔记库，停用插件后覆盖同名运行文件，保留原有 data.json 和逻辑图。需要 Obsidian 1.5.0 或以上版本。
-
-## 从 ob-logic 迁移
-
-This is the official continuation of [Logic Schematic](https://github.com/fengle992/logic-schematic) by the same author, fengle992. The former community entry (ob-logic) was archived to migrate to the logic-schematic ID. Only this entry is maintained for new installations.
-
-请先备份笔记库并停用旧版。完全退出 Obsidian 后，将旧插件目录 ob-logic 中的 data.json 复制到新目录 logic-schematic，再启用新版。不要同时启用两个版本。逻辑图和笔记无需转换。请重新复制 MCP 配置并检查快捷键。
-
-Disable the old ob-logic plugin before enabling logic-schematic. Back up the vault, quit Obsidian and copy data.json from the old plugin directory to the new one. Keep your graph files. Refresh MCP settings and check your hotkeys.
 
 ## 功能
 
@@ -38,7 +30,7 @@ Disable the old ob-logic plugin before enabling logic-schematic. Back up the vau
 
 Logic Schematic is a visual reasoning plugin for Obsidian. Connect notes, map dependencies, and explore how changes affect a conclusion.
 
-Download Logic Schematic.zip under [Release assets](https://github.com/fengle992/obsidian-logic-schematic/releases/latest). Extract the logic-schematic folder into your vault’s .obsidian/plugins/ directory, reload Obsidian and enable Logic Schematic in Community plugins. Keep data.json when upgrading. The optional desktop MCP integration is off by default.
+Install and enable Logic Schematic from the [community directory](https://community.obsidian.md/plugins/logic-schematic). For manual installation, download Logic Schematic.zip under [Release assets](https://github.com/fengle992/obsidian-logic-schematic/releases/latest). Extract the logic-schematic folder into your vault’s .obsidian/plugins/ directory, reload Obsidian and enable Logic Schematic in Community plugins. The optional desktop MCP integration is off by default.
 
 Optional WebSocket output sends signal values and timestamps to an endpoint you configure. Desktop export writes PDF, PNG or JPG to a location you choose.
 
@@ -50,13 +42,13 @@ Optional WebSocket output sends signal values and timestamps to an endpoint you 
 
 ## Build and review
 
-Use Node.js 22 or later and run `npm ci`, `npm test`, then `npm run build`. The desktop plugin and optional local MCP server share one entry point. Copy main.js, manifest.json and styles.css from dist/logic-schematic into the plugin folder. After upgrading from 0.12, copy the new MCP configuration from settings.
+Use Node.js 22 or later and run `npm ci`, `npm test`, then `npm run build`. The desktop plugin and optional local MCP server share one entry point. Copy main.js, manifest.json and styles.css from dist/logic-schematic into the plugin folder.
 
 ## Data access
 
 The plugin reads vault notes and indexes locally. Dataview is optional for advanced queries. WebSocket output is off by default. Enabling it sends channel, confidence, state, threshold and timestamp to your configured device. Export writes only to the selected destination. Optional local MCP uses a named pipe or Unix socket and a per-session credential under ~/.logic-schematic-mcp outside the vault. Trusted clients can read graph data and optionally edit graphs. Clients may send that data to their AI provider. See [MCP](MCP.md) and [Signals](SIGNALS.md).
 
-MCP 默认关闭。开启后会在用户主目录的 .logic-schematic-mcp 文件夹保存本机会话凭据。升级后请从设置重新复制 MCP 配置。
+MCP 默认关闭。开启后会在用户主目录的 .logic-schematic-mcp 文件夹保存本机会话凭据。
 
 Optional Streamable HTTP MCP is disabled by default and listens only on 127.0.0.1. It requires a bearer token, shares the Stdio permission setting, and uses Obsidian secret storage when available. For remote access, use SSH forwarding or a trusted HTTPS proxy with explicit Host and Origin allowlists. See [MCP setup](MCP.md).
 
