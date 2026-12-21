@@ -15,6 +15,8 @@ Map causal relationships, use note properties and task completion as inputs, and
 3. 重新加载 Obsidian，在设置的第三方插件列表中启用 Logic Schematic。
 4. 打开命令面板，执行「Logic Schematic: 新建逻辑图」。在领域面板双击节点类型，创建第一张图。
 
+右键点击文件夹，选择「新建 Logic Schematic 图」可在该文件夹中创建图。工具栏和命令面板使用设置中的默认目录。插件仅支持 `.shclogic`。目录选项和路径在当前库的本地存储中另存一份，供设置缺失时恢复。
+
 ## 功能
 
 - 从基础逻辑、成果规划、冲突分析、依赖分析和证据推理五组模板中选择节点，使用自动布局或增量布局整理图表。
@@ -27,6 +29,8 @@ Map causal relationships, use note properties and task completion as inputs, and
 - WebSocket 发送默认关闭。启用后，插件向你指定的设备发送通道、置信度、状态、阈值和时间。导出文件会写入你选择的位置。
 
 ## English
+
+Right-click a folder and select **New Logic Schematic graph** to create a graph there. Toolbar and command palette actions use the configured folder. Only `.shclogic` files are supported. The destination mode and path are also stored locally per vault to recover missing settings.
 
 Build executable logic graphs for decision support in Obsidian. Connect note properties and task progress, simulate confidence changes, and ask AI agents to assess the evidence.
 

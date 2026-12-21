@@ -10,7 +10,7 @@ const path = z
   .min(1)
   .max(1024)
   .describe(
-    "Exact vault-relative .shclogic or legacy .oblogic path from list_graphs",
+    "Exact vault-relative .shclogic path from list_graphs",
   );
 const score = z.number().min(0).max(1);
 const gate = z.enum([

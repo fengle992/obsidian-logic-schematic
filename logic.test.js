@@ -92,7 +92,7 @@ const cache = {
   getFileCache: () => ({ frontmatter: { CL: 0.8 } }),
 };
 assert.equal(
-  evaluate(sample, resolveNotes(cache, "graph.oblogic", sample)).scores.get(
+  evaluate(sample, resolveNotes(cache, "graph.shclogic", sample)).scores.get(
     "c",
   ),
   0.8,
@@ -467,4 +467,11 @@ console.log("Title references and confidence priority passed");
   listItems.length = 0;
   assert.equal(value(), null);
   console.log("Task completion, unchecked and empty notes passed");
+}
+
+{
+  const {extensions, isGraph} = require("./graph-files");
+  assert.deepEqual(extensions, ["shclogic"]);
+  assert(isGraph({extension:"shclogic"}));
+  for (const extension of ["oblogic", "xlogic"]) assert(!isGraph({extension}));
 }

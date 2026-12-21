@@ -9,7 +9,7 @@ const dvInput = require("./dataview-input");
 const { parseRef, refField, titleSuggest, renderTitle } = require("./refs");
 const { tr, setLanguage, getLanguage } = require("./i18n");
 const { defaults, SettingsTab, destination } = require("./settings");
-const { Plugin, TextFileView, Modal, Notice, setIcon } = require("obsidian");
+const { Plugin, TextFileView, Modal, Notice, setIcon, TFolder } = require("obsidian");
 const dagre = require("@dagrejs/dagre");
 const type = "logic-schematic",
   uid = () => crypto.randomUUID();
@@ -2279,9 +2279,18 @@ module.exports = class extends Plugin {
     view.contentEl.dataset.oblBackground = this.settings.background;
     view.contentEl.dataset.oblColor = this.settings.backgroundColor;
   }
+  rememberDestination() {
+    const { location, folder } = this.settings;
+    try {
+      this.app.saveLocalStorage?.(this.manifest.id + ":destination", { location, folder });
+    } catch {
+      // The plugin settings file remains authoritative if local storage is unavailable.
+    }
+  }
   async updateSettings(patch) {
     const previous = this.settings.language;
     this.settings = { ...this.settings, ...patch };
+    if ("location" in patch || "folder" in patch) this.rememberDestination();
     const snapshot = { ...this.settings };
     this.pending = (this.pending || Promise.resolve())
       .then(() => this.saveData(snapshot))
@@ -2334,19 +2343,16 @@ module.exports = class extends Plugin {
         if (v instanceof Logic && v.d) v.render(v.autoFit);
       }
       this.ribbon?.setAttribute("aria-label", tr("新建逻辑图"));
-      for (const [id, name] of [
-        ["create", tr("新建逻辑图")],
-        ["import-xlogic", tr("导入 Flying Logic 图（.xlogic）")],
-      ]) {
-        const cmd = this.app.commands.commands[this.manifest.id + ":" + id];
-        if (cmd) cmd.name = this.manifest.name + ": " + name;
-      }
+      const cmd = this.app.commands.commands[this.manifest.id + ":create"];
+      if (cmd) cmd.name = this.manifest.name + ": " + tr("新建逻辑图");
     }
     return await this.pending;
   }
-  async createGraph(name, d) {
+  async createGraph(name, d, targetFolder) {
     const vault = this.app.vault;
-    const folder = await destination(this.app, this.settings);
+    const folder = targetFolder
+      ? (targetFolder.isRoot() ? "" : targetFolder.path + "/")
+      : await destination(this.app, this.settings);
     const path = vault.getAvailablePath(folder + graphName(name), extension);
     const f = await vault.create(path, encode(d));
     await this.app.workspace.getLeaf("tab").openFile(f);
@@ -2358,31 +2364,22 @@ module.exports = class extends Plugin {
       dvInput.resolve(this.app, source, d, this.settings.titleLinks),
     );
   }
-  parseXlogic(xml) {
-    return require("./xlogic")(xml, base());
-  }
-  async importXlogic(file) {
-    try {
-      const d = this.parseXlogic(await file.text());
-      const name =
-        file.name.replace(/\.xlogic$/i, "").replace(/[\\/:*?"<>|]/g, "_") ||
-        tr("导入图");
-      await this.createGraph(name, d);
-      new Notice(
-        tr("已导入 ") +
-          d.nodes.length +
-          tr(" 个节点、") +
-          d.edges.length +
-          tr(" 条连线。请核对分组、样式和项目数据。"),
-      );
-    } catch (e) {
-      new Notice(tr("导入失败：") + e.message, 9000);
-    }
-  }
   async onload() {
-    this.settings = { ...defaults, ...(await this.loadData()) };
+    const saved = (await this.loadData()) || {};
+    let backup;
+    try {
+      backup = this.app.loadLocalStorage?.(this.manifest.id + ":destination");
+    } catch {
+      // Older hosts may not provide vault-local storage.
+    }
+    this.settings = { ...defaults, ...saved };
+    if (!("location" in saved) && ["custom", "active", "root"].includes(backup?.location))
+      this.settings.location = backup.location;
+    if (!("folder" in saved) && typeof backup?.folder === "string" && backup.folder.trim())
+      this.settings.folder = backup.folder;
     if (!["root", "active", "custom"].includes(this.settings.location))
       this.settings.location = "root";
+    this.rememberDestination();
     if (!["zh", "en"].includes(this.settings.language))
       this.settings.language = "zh";
     setLanguage(this.settings.language);
@@ -2414,19 +2411,6 @@ module.exports = class extends Plugin {
       this.registerEvent(this.app.metadataCache.on(event, refresh));
     this.registerEvent(this.app.vault.on("rename", refresh));
     this.registerEvent(this.app.workspace.on("active-leaf-change", refresh));
-    this.addCommand({
-      id: "import-xlogic",
-      name: tr("导入 Flying Logic 图（.xlogic）"),
-      callback: () => {
-        const picker = document.createElement("input");
-        picker.type = "file";
-        picker.accept = ".xlogic";
-        picker.onchange = () => {
-          if (picker.files[0]) this.importXlogic(picker.files[0]);
-        };
-        picker.click();
-      },
-    });
     this.registerView(type, (l) => {
       const view = new Logic(l);
       this.applyCanvasStyle(view);
@@ -2434,7 +2418,7 @@ module.exports = class extends Plugin {
     });
     this.registerExtensions(extensions, type);
     require("./embed")(this, Logic);
-    const create = async () => {
+    const createIn = async (targetFolder) => {
       try {
         return await this.createGraph(tr("逻辑图"), {
           version: 2,
@@ -2443,11 +2427,23 @@ module.exports = class extends Plugin {
           dir: "TB",
           nodes: [],
           edges: [],
-        });
+        }, targetFolder);
       } catch (e) {
         new Notice(tr("无法创建逻辑图。") + e.message);
       }
     };
+    const create = () => createIn();
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!(file instanceof TFolder)) return;
+        menu.addItem((item) =>
+          item.setTitle(tr("新建 Logic Schematic 图"))
+            .setIcon("workflow")
+            .setSection("action")
+            .onClick(() => createIn(file)),
+        );
+      }),
+    );
     this.ribbon = this.addRibbonIcon("workflow", tr("新建逻辑图"), create);
     this.addCommand({ id: "create", name: tr("新建逻辑图"), callback: create });
   }

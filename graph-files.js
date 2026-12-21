@@ -1,5 +1,5 @@
 const extension = "shclogic";
-const extensions = [extension, "oblogic"];
+const extensions = [extension];
 const isGraph = file => extensions.includes(file?.extension);
-const graphName = name => name.replace(/\.(?:shclogic|oblogic)$/i, "");
+const graphName = name => name.replace(/\.shclogic$/i, "");
 module.exports = {extension,extensions,isGraph,graphName};

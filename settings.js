@@ -178,7 +178,7 @@ class SettingsTab extends PluginSettingTab {
       .setName(tr("新建文件位置"))
       .setDesc(
         tr(
-          "新建逻辑图和导入副本都使用此位置。没有打开文件时，当前文件选项使用库根目录。",
+          "新建逻辑图默认使用此位置。右键新建使用所选文件夹。未打开文件时，当前文件选项使用库根目录。",
         ),
       )
       .addDropdown((d) =>
@@ -223,16 +223,7 @@ class SettingsTab extends PluginSettingTab {
             feedback.setText(e.message);
           }
         };
-        t.onChange((value) => {
-          try {
-            check(this.app.vault, value);
-            feedback.setText("");
-          } catch (e) {
-            feedback.style.color = "var(--text-error)";
-            feedback.setText(e.message);
-          }
-        });
-        t.inputEl.addEventListener("change", () => change(t.getValue()));
+        t.onChange(change);
         t.inputEl.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
