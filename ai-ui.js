@@ -28,12 +28,12 @@ function settings(p, c) {
   const storage = p.app.secretStorage;
   const section = c.createEl("details");
   section.createEl("summary", {
-    text: t("AI 角色 · 模型与密钥", "AI roles · Model and API key"),
+    text: t("AI 智能体 · 模型与密钥", "AI Agents · Model and API key"),
   });
   section.createEl("p", {
     text: t(
-      "支持 Chat Completions 兼容接口。仅手动运行时发送角色、任务、直接上游的标题、数值、权重和角色回答。结果保存在逻辑图中。",
-      "Chat Completions compatible. Manual runs send role, task, direct input titles, values, weights and role answers. Results are stored in the graph.",
+      "支持 Chat Completions 兼容接口。仅手动运行时发送智能体、任务、直接上游的标题、数值、权重和智能体回答。结果保存在逻辑图中。",
+      "Chat Completions compatible. Manual runs send agent instructions, task, direct input titles, values, weights and agent responses. Results are stored in the graph.",
     ),
   });
   const initial = providerFor(p.settings.aiUrl);
@@ -130,7 +130,7 @@ function settings(p, c) {
           );
           require("./ai-role").parseAnswer(reply);
           new Notice(
-            t("连接成功，返回格式有效", "Connected. Valid role response."),
+            t("连接成功，返回格式有效", "Connected. Valid agent response."),
           );
         } catch (e) {
           new Notice(e.message);
@@ -207,10 +207,10 @@ function open(v, n, team = false, preset = 1) {
     p = m.contentEl;
   m.titleEl.setText(
     n
-      ? t("编辑 AI 角色", "Edit AI role")
+      ? t("编辑 AI 智能体", "Edit AI Agent")
       : team
         ? t("多人协作", "Team workflow")
-        : t("新建 AI 角色", "New AI role"),
+        : t("新建 AI 智能体", "New AI Agent"),
   );
   const list = roles();
   let role, ins;
@@ -237,10 +237,10 @@ function open(v, n, team = false, preset = 1) {
     if (n && !list.some(([r]) => r === n.ai?.role)) s.value = "5";
     s.style.display = "block";
     s.style.marginBottom = "12px";
-    role = area(p, t("角色名称", "Role"), n?.ai?.role || list[preset][0], 1);
+    role = area(p, t("智能体名称", "Agent name"), n?.ai?.role || list[preset][0], 1);
     ins = area(
       p,
-      t("角色职责", "Instructions"),
+      t("智能体职责", "Instructions"),
       n?.ai?.instruction ?? list[preset][1],
     );
     s.onchange = () => {
@@ -273,15 +273,15 @@ function open(v, n, team = false, preset = 1) {
     n
       ? t("保存", "Save")
       : team
-        ? t("创建 5 个角色", "Create 5 roles")
-        : t("创建角色", "Create role"),
+        ? t("创建 5 个智能体", "Create 5 agents")
+        : t("创建智能体", "Create agent"),
     () => {
       if (v.d !== original)
         return new Notice(
           t("图已更改，请重新打开。", "Graph changed. Reopen this dialog."),
         );
       if (!team && !role.value.trim())
-        return new Notice(t("请填写角色名称", "Enter a role name"));
+        return new Notice(t("请填写智能体名称", "Enter an agent name"));
       if (team && !task.value.trim())
         return new Notice(t("请先填写任务", "Enter a task"));
       const taskText = task.value.trim();
@@ -334,7 +334,7 @@ function menu(v, b) {
   const m = new Menu();
   const add = (label, icon, fn) =>
     m.addItem((item) => item.setTitle(label).setIcon(icon).onClick(fn));
-  add(t("新建 AI 角色", "New AI role"), "bot", () => open(v));
+  add(t("新建 AI 智能体", "New AI Agent"), "bot", () => open(v));
   add(t("多人协作 · 一键创建", "Create team workflow"), "network", () =>
     open(v, null, true),
   );
@@ -351,15 +351,15 @@ function execute(v, n, all) {
   const ids = plan(d, n.id, all),
     nodes = ids.map((id) => d.nodes.find((x) => x.id === id));
   if (nodes.some((x) => !x.ai))
-    return new Notice(t("请先配置角色", "Configure each role first"));
+    return new Notice(t("请先配置智能体", "Configure each agent first"));
   const m = new Modal(v.app),
     p = m.contentEl;
   m.titleEl.setText(t("确认运行", "Confirm run") + " · " + ids.length);
   p.createEl("p", { text: cfg.aiModel + " · " + endpoint(cfg.aiUrl).href });
   p.createEl("p", {
     text: t(
-      "将发送以下角色的职责、任务及直接上游的标题、数值、权重和角色回答。可能产生模型费用。不会读取笔记正文。",
-      "Sends instructions, tasks, direct input titles, values, weights and role answers. Charges may apply. Note bodies are excluded.",
+      "将发送以下智能体的职责、任务及直接上游的标题、数值、权重和智能体回答。可能产生模型费用。不会读取笔记正文。",
+      "Sends instructions, tasks, direct input titles, values, weights and agent responses. Charges may apply. Note bodies are excluded.",
     ),
   });
   const rows = new Map();
@@ -435,7 +435,7 @@ function execute(v, n, all) {
 }
 function report(v, n) {
   const m = new Modal(v.app);
-  m.titleEl.setText(t("角色记录", "Role history") + " · " + n.title);
+  m.titleEl.setText(t("智能体记录", "Agent history") + " · " + n.title);
   const scores = require("./logic").evaluate(v.d, v.noteScores).scores;
   for (const id of plan(v.d, n.id, true)) {
     const x = v.d.nodes.find((x) => x.id === id),
@@ -465,8 +465,8 @@ function panel(v, p, n) {
     text: n.ai?.task || t("使用上游输入", "Uses connected inputs"),
   });
   const box = p.createDiv({ cls: "obl-ai-actions" });
-  action(box, t("编辑角色", "Edit role"), () => open(v, n));
-  action(box, t("运行此角色", "Run role"), () => execute(v, n, false));
+  action(box, t("编辑智能体", "Edit agent"), () => open(v, n));
+  action(box, t("运行此智能体", "Run agent"), () => execute(v, n, false));
   if (plan(v.d, n.id, true).length > 1)
     action(
       box,
@@ -475,7 +475,7 @@ function panel(v, p, n) {
       true,
     );
   if (r) {
-    action(box, t("查看角色记录", "View responses"), () => report(v, n));
+    action(box, t("查看智能体记录", "View responses"), () => report(v, n));
     p.createEl("p", { text: r.text }).style.whiteSpace = "pre-wrap";
   }
   action(box, t("模型设置", "Model settings"), () => configure(v));

@@ -987,6 +987,7 @@ const {
 } = require("./domains");
 const classLabel = (c, i) => {
   const t = builtin(c, i);
+  if (c.builtin === "AI Role" && ["AI 角色", "AI Role", "AI 智能体"].includes(c.name)) return getLanguage() === "en" ? "AI Agent" : "AI 智能体";
   return t?.name === c.name && getLanguage() === "en" ? t.en : c.name;
 };
 const panels = [
@@ -1126,9 +1127,6 @@ function toolsBar(v, p) {
   b(tr("删除"), "trash-2", () => v.remove());
   sep();
   b(tr("新建实体"), "plus-circle", () => v.add());
-  const aiButton = b(ai.t("AI 角色","AI roles"),"bot",()=>require("./ai-ui").menu(v,aiButton));
-  aiButton.addClass("obl-signal-ports");
-  aiButton.createSpan({text:ai.t("AI 角色","AI roles")+" ▾"});
   const portButton = b(tr("信号端口"), "arrow-right-left", () => {
     const { Menu } = require("obsidian");
     const menu = new Menu();
@@ -1148,6 +1146,9 @@ function toolsBar(v, p) {
   portButton.setAttribute("aria-haspopup", "menu");
   portButton.setAttribute("aria-expanded", "false");
   portButton.createSpan({ text: tr("信号端口") + " ▾" });
+  const aiButton = b(ai.t("AI 智能体","AI Agents"),"bot",()=>require("./ai-ui").menu(v,aiButton));
+  aiButton.addClass("obl-signal-ports");
+  aiButton.createSpan({text:ai.t("AI 智能体","AI Agents")+" ▾"});
   b(tr("在线上插入实体"), "between-horizontal-start", () => v.add(true));
   b(
     tr("新实体作为后果（关闭则作为前因）"),
@@ -1699,23 +1700,34 @@ Object.assign(Logic.prototype, {
     if (this.closed) return;
     const rail = box.createDiv("obl-rail"),
       body = box.createDiv("obl-panels");
+    const icons = ["file-text", "layers", "compass", "layout-dashboard", "calculator", "box", "type", "sliders-horizontal", "cable"];
+    const groups = { 0: ["图表", "Graph"], 4: ["节点", "Nodes"], 8: ["信号", "Signals"] };
+    let tools;
     panels.forEach((title, i) => {
+      if (groups[i]) {
+        const label = ai.t(...groups[i]);
+        const section = rail.createDiv({ cls: "obl-rail-section", attr: { role: "group", "aria-label": label } });
+        section.createSpan({ cls: "obl-rail-group", text: label, attr: { "aria-hidden": "true" } });
+        tools = section.createDiv("obl-rail-tools");
+      }
       const t = tr(title);
       const active = this.openPanels.has(i);
-      const tab = button(rail, i + 1 + " " + t, () => {
+      const tab = button(tools, t, () => {
         if (active) this.openPanels.delete(i);
         else this.openPanels.add(i);
         this.side();
         this.fit();
         this.sections[i]?.scrollIntoView({ block: "nearest" });
-      });
+      }, icons[i]);
+      tab.createSpan({ text: t });
+      tab.setAttribute("aria-expanded", String(active));
       tab.dataset.panel = String(i + 1);
       tab.toggleClass("active", active);
       if (!active) return;
       const section = (this.sections[i] = body.createDiv("obl-section")),
         h = section.createDiv("obl-heading");
       section.dataset.panel = tab.dataset.panel;
-      h.createSpan({ cls: "obl-panel-number", text: tab.dataset.panel });
+      setIcon(h.createSpan({ cls: "obl-panel-symbol" }), icons[i]);
       h.createSpan({ cls: "obl-panel-title", text: t });
       button(h, tr("收起"), () => tab.click(), "x");
       this.panel(section, i);
@@ -1788,9 +1800,12 @@ Object.assign(Logic.prototype, {
       for (const domain of templateDomains(types)) {
         const tree = p.createEl("details");
         tree.open = domain === cur.domain;
-        tree.createEl("summary", {
+        tree.addClass("obl-template");
+        const summary = tree.createEl("summary", {
           text: domains.includes(domain) ? tr(domain) : domain,
         });
+        const count = types.filter(t => !isSystem(t) && t.domain === domain).length;
+        summary.createSpan({ cls: "obl-template-count", text: String(count) });
         types.forEach((t, j) => {
           if (isSystem(t) || t.domain !== domain) return;
           const item = button(tree, classLabel(t, j), () => {

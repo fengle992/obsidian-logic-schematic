@@ -137,8 +137,17 @@ console.log("Title references and confidence priority passed");
   assert.deepEqual(base(types), types);
   assert.deepEqual(
     domains.map((d) => base().filter((t) => t.domain === d).length),
-    [5, 6, 5, 3, 4, 4, 1, 1],
+    [6, 7, 6, 5, 6, 4, 1, 1],
   );
+  const saved = base().slice(0, 29);
+  saved[3] = { ...saved[3], domain: "基于效果的计划", color: "#224466" };
+  saved.push({ name: "自定义", domain: "私有", color: "#abcdef" });
+  const upgraded = base(saved);
+  assert.equal(upgraded[3].domain, "成果规划");
+  assert.equal(upgraded[3].color, "#224466");
+  assert.equal(saved[3].domain, "基于效果的计划");
+  assert.deepEqual(upgraded[29], saved[29]);
+  assert.deepEqual(base(upgraded), upgraded);
   assert.equal(legacy.length, 10);
   for (const [i, t] of base().entries()) assert(builtin(t, i).en);
   console.log("Domain catalog and custom type compatibility passed");

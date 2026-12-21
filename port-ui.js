@@ -101,7 +101,7 @@ function panel(v, p, n, input, select, button) {
       cls: "obl-muted",
       text: t("连接上游节点后输出信号", "Connect an upstream node"),
     });
-  p.createEl("strong", { text: "WebSocket · ESP32" });
+  p.createEl("strong", { text: "WebSocket" });
   const b = h.bindings[key];
   const endpoint = input(
     p,
@@ -109,7 +109,7 @@ function panel(v, p, n, input, select, button) {
     b?.url || "",
     () => {},
   );
-  endpoint.placeholder = "ws://192.168.1.50:81/";
+  endpoint.placeholder = "wss://example.com/signals";
   const channel = input(
     p,
     t("通道", "Channel"),

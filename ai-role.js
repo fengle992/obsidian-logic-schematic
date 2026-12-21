@@ -39,7 +39,7 @@ function roles() {
         "Synthesize all opinions. Explain disagreements, the decision and the next step.",
       ),
     ],
-    [t("自定义角色", "Custom role"), ""],
+    [t("自定义智能体", "Custom agent"), ""],
   ];
 }
 function context(n, entries) {
@@ -131,8 +131,8 @@ async function run(d, ids, refs, ask, progress = () => {}) {
     if (!ready.length)
       throw Error(
         t(
-          "有输入尚无结果，请先运行上游角色或检查信号。",
-          "An input is unavailable. Run upstream roles or check signals first.",
+          "有输入尚无结果，请先运行上游智能体或检查信号。",
+          "An input is unavailable. Run upstream agents or check signals first.",
         ),
       );
     await Promise.all(

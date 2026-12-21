@@ -1,6 +1,6 @@
 # Logic Schematic
 
-在 Obsidian 中连接笔记、绘制因果图，改变前提并观察结论的置信度。
+在 Obsidian 中构建可执行的逻辑图，辅助决策。把笔记属性和任务进度作为输入，观察结论的置信度如何变化，也可以请 AI 智能体分析依据。
 
 [官网与交互演示](https://logicschematic.com/) · [下载最新版本](https://github.com/fengle992/obsidian-logic-schematic/releases/latest) · [反馈问题](https://github.com/fengle992/obsidian-logic-schematic/issues)
 
@@ -17,7 +17,7 @@ Map causal relationships, use note properties and task completion as inputs, and
 
 ## 功能
 
-- 使用五种领域模板、自动布局和增量布局组织节点。
+- 从基础逻辑、成果规划、冲突分析、依赖分析和证据推理五组模板中选择节点，使用自动布局或增量布局整理图表。
 - 在节点标题中使用 [[笔记名]]，从笔记属性 CL 或置信度读取数值。
 - 使用 AND、OR 等运算符推演条件变化。支持中英文界面。
 - 可选的桌面端 MCP 接口支持查询、模拟和编辑。默认关闭，详见 [MCP 使用说明](MCP.md)。
@@ -28,7 +28,7 @@ Map causal relationships, use note properties and task completion as inputs, and
 
 ## English
 
-Logic Schematic is a visual reasoning plugin for Obsidian. Connect notes, map dependencies, and explore how changes affect a conclusion.
+Build executable logic graphs for decision support in Obsidian. Connect note properties and task progress, simulate confidence changes, and ask AI agents to assess the evidence.
 
 Install and enable Logic Schematic from the [community directory](https://community.obsidian.md/plugins/logic-schematic). For manual installation, download Logic Schematic.zip under [Release assets](https://github.com/fengle992/obsidian-logic-schematic/releases/latest). Extract the logic-schematic folder into your vault’s .obsidian/plugins/ directory, reload Obsidian and enable Logic Schematic in Community plugins. The optional desktop MCP integration is off by default.
 
@@ -52,6 +52,6 @@ MCP 默认关闭。开启后会在用户主目录的 .logic-schematic-mcp 文件
 
 Optional Streamable HTTP MCP is disabled by default and listens only on 127.0.0.1. It requires a bearer token, shares the Stdio permission setting, and uses Obsidian secret storage when available. For remote access, use SSH forwarding or a trusted HTTPS proxy with explicit Host and Origin allowlists. See [MCP setup](MCP.md).
 
-AI roles are optional. Running a role sends the role instructions, task and connected inputs to the OpenAI-compatible endpoint you configure. Review inputs before running. Your provider may charge for usage.
+AI Agents are optional. Running an agent sends the agent instructions, task and connected inputs to the OpenAI-compatible endpoint you configure. Review inputs before running. Your provider may charge for usage.
 
-AI 角色为可选功能。运行时会将角色指令、任务和相连的输入发送至你配置的兼容接口。请先检查输入内容，服务商可能按用量收费。
+AI 智能体为可选功能。运行时会将智能体指令、任务和相连的输入发送至你配置的兼容接口。请先检查输入内容，服务商可能按用量收费。

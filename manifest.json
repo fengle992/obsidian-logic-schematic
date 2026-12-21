@@ -1,9 +1,9 @@
 {
   "id": "logic-schematic",
   "name": "Logic Schematic",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "minAppVersion": "1.5.0",
-  "description": "Map causal relationships, track task completion and simulate confidence changes across linked notes.",
+  "description": "Build executable logic graphs from notes and tasks, simulate confidence changes and evaluate decisions with optional AI agents.",
   "author": "fengle992",
   "isDesktopOnly": true,
   "authorUrl": "https://logicschematic.com"
