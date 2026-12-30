@@ -237,7 +237,12 @@ function open(v, n, team = false, preset = 1) {
     if (n && !list.some(([r]) => r === n.ai?.role)) s.value = "5";
     s.style.display = "block";
     s.style.marginBottom = "12px";
-    role = area(p, t("智能体名称", "Agent name"), n?.ai?.role || list[preset][0], 1);
+    role = area(
+      p,
+      t("智能体名称", "Agent name"),
+      n?.ai?.role || list[preset][0],
+      1,
+    );
     ins = area(
       p,
       t("智能体职责", "Instructions"),
@@ -386,6 +391,15 @@ function execute(v, n, all) {
     async () => {
       if (v.d !== d) return m.close();
       start.disabled = true;
+      const hub = plugin.signalHub,
+        keys = ids.map((id) => require("./ports").id(v.file.path, id));
+      hub.runningAI ??= new Set();
+      for (const key of keys) hub.runningAI.add(key);
+      hub.monitor.event(
+        t("启动智能体", "Agents started") + " · " + ids.length,
+        v.file.path,
+        n.id,
+      );
       status.setText(
         t("运行中，关闭窗口可取消。", "Running. Close to cancel."),
       );
@@ -397,7 +411,7 @@ function execute(v, n, all) {
           d,
           ids,
           v.noteScores,
-          (ctx) => ask(cfg, token, ctx, controller.signal),
+          (ctx, usage) => ask(cfg, token, ctx, controller.signal, usage),
           (node, result) =>
             rows.get(node.id).setText((result ? "✓ " : "… ") + node.ai.role),
         );
@@ -427,6 +441,9 @@ function execute(v, n, all) {
           controller.abort();
           status.setText(e.message);
         }
+      } finally {
+        for (const key of keys) hub.runningAI.delete(key);
+        for (const f of hub.dashboardListeners || []) f();
       }
     },
     true,

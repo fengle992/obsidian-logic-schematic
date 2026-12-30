@@ -55,6 +55,42 @@ function button(p, label, fn, icon) {
   b.onclick = fn;
   return b;
 }
+function titleLinkButton(parent, view, input, apply) {
+  if (!view.titleLinks) return;
+  const label = tr("在标题中插入笔记链接");
+  const link = button(parent, label, () => {
+    const start = input.selectionStart, end = input.selectionEnd;
+    const original = input.value;
+    const change = input.onchange;
+    let pending = false, chosen = false;
+    // A modal steals focus. Avoid rebuilding the panel before the user picks a note.
+    if (change) input.onchange = () => { pending = true; };
+    const picker = new (class extends require("obsidian").FuzzySuggestModal {
+      getItems() { return view.app.vault.getMarkdownFiles(); }
+      getItemText(file) { return file.path.replace(/\.md$/i, ""); }
+      onClose() {
+        super.onClose();
+        input.onchange = change;
+        setTimeout(() => {
+          if (!chosen && pending && input.isConnected) change.call(input);
+        }, 0);
+      }
+      onChooseItem(file) {
+        chosen = true;
+        if (!input.isConnected || input.value !== original) return;
+        const target = view.app.metadataCache.fileToLinktext(file, view.file?.path || "", true);
+        const selected = original.slice(start, end);
+        const alias = selected && !/[\[\]|\r\n]/.test(selected) ? "|" + selected : "";
+        input.setRangeText("[[" + target + alias + "]]", start, end, "end");
+        apply?.(input.value);
+        if (input.isConnected) input.focus();
+      }
+    })(view.app);
+    picker.setPlaceholder(label);
+    picker.open();
+  }, "link");
+  link.onmousedown = (e) => e.preventDefault();
+}
 class Editor extends Modal {
   constructor(view, n, from) {
     super(view.app);
@@ -75,6 +111,7 @@ class Editor extends Modal {
     });
     title.value = n.title;
     titleSuggest(title, v);
+    titleLinkButton(p, v, title);
     const field = (label, options, val) => {
       p.createEl("label", { text: label });
       const s = p.createEl("select");
@@ -97,9 +134,9 @@ class Editor extends Modal {
     const gate = field(tr("多个前提如何生效"), translatedOps(), n.gate);
     if (!system) describeSelection(gate);
     if (v.d.version >= 2 && !n.junctor) gate.disabled = true;
-    const note = refField(p, v, n.note);
+    const note = n.note ? refField(p, v, n.note, undefined, "已有引用") : null;
     const save = () => {
-      const reference = note.read();
+      const reference = note ? note.read() : { wiki: "" };
       if (!reference) return new Notice(tr("请输入一条有效的笔记引用"));
       if (!title.value.trim()) return new Notice(tr("请填写节点内容"));
       if (v.d !== this.original) return new Notice(tr("图已变化，请重新编辑"));
@@ -436,12 +473,16 @@ class Logic extends TextFileView {
       const top = p.createDiv("obl-top");
 
       toolsBar(this, top);
+      const templates = require("./graph-templates");
+      const picker = button(top, templates.title(), () => templates.open(this.aiPlugin, this), "layout-template");
+      picker.createSpan({ text: templates.title() });
+      picker.addClass("obl-signal-ports");
       button(
         top,
         tr("设置"),
         () => {
           this.app.setting.open();
-          this.app.setting.openTabById(this.manifest.id);
+          this.app.setting.openTabById(this.aiPlugin?.manifest?.id ?? type);
         },
         "settings",
       );
@@ -1066,6 +1107,7 @@ function toolsBar(v, p) {
     !v.closed,
   );
   sep();
+  b(require("./dashboard").title(), "layout-dashboard", () => v.openDashboard());
   b(tr("撤销"), "undo-2", () => v.history(v.past, v.future)).disabled =
     !v.past.length;
   b(tr("重做"), "redo-2", () => v.history(v.future, v.past)).disabled =
@@ -2224,7 +2266,7 @@ Object.assign(Logic.prototype, {
         }
       });
       field(tr("批注"), "comment", "area");
-      const note = refField(p, this, n.note, (value) => edit("note", value));
+      if (n.note) refField(p, this, n.note, (value) => edit("note", value), "已有引用");
       const r = row();
       for (const [k, icon] of [
         ["bold", "bold"],
@@ -2233,7 +2275,7 @@ Object.assign(Logic.prototype, {
         ["strike", "strikethrough"],
       ])
         button(r, k, () => edit(k, !n[k]), icon).toggleClass("active", !!n[k]);
-      button(r, tr("引用笔记"), note.open, "link");
+      titleLinkButton(r, this, titleInput, (value) => edit("title", value));
       const r2 = row();
       button(r2, "A+", () => edit("size", Math.min(36, (n.size || 15) + 1)));
       button(r2, "A−", () => edit("size", Math.max(10, (n.size || 15) - 1)));
@@ -2338,6 +2380,7 @@ module.exports = class extends Plugin {
       }
     if (previous !== this.settings.language) {
       setLanguage(this.settings.language);
+      require("./dashboard").relabel(this);
       for (const leaf of this.app.workspace.getLeavesOfType(type)) {
         const v = leaf.view;
         if (v instanceof Logic && v.d) v.render(v.autoFit);
@@ -2413,6 +2456,7 @@ module.exports = class extends Plugin {
     this.registerEvent(this.app.workspace.on("active-leaf-change", refresh));
     this.registerView(type, (l) => {
       const view = new Logic(l);
+      view.openDashboard = () => this.openDashboard();
       this.applyCanvasStyle(view);
       return view;
     });
@@ -2433,6 +2477,12 @@ module.exports = class extends Plugin {
       }
     };
     const create = () => createIn();
+    require("./dashboard").install(this, create);
+    this.addCommand({
+      id: "templates",
+      name: require("./graph-templates").title(),
+      callback: () => require("./graph-templates").open(this, this.app.workspace.getActiveViewOfType(Logic)),
+    });
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file) => {
         if (!(file instanceof TFolder)) return;

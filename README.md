@@ -6,6 +6,14 @@
 
 Map causal relationships, use note properties and task completion as inputs, and simulate confidence across connected diagrams. Desktop only. No account or payment required.
 
+## 0.18.0 快速上手
+
+新建空图，在顶部点击「模板选择」→「项目交付」。把「文档齐全」从 60% 调到 90%，交付准备度会从 60% 变为 80%。已有内容的图会保留，模板将在新图中打开。
+
+在标题中输入 [[ 或点击链条按钮插入笔记链接。先选中文字再选笔记，可以把选中的文字用作链接别名。旧节点单独保存的笔记仍可在「已有引用」中编辑或清空。
+
+Start with **Templates → Project delivery** on a blank canvas. Raise Documentation from 60% to 90% and watch Readiness rise from 60% to 80%. Applying a template to a populated graph opens a new graph. Type [[ in a title or use the link button to choose a note. Select text first to use it as the link alias. Existing references remain editable.
+
 ## 安装
 
 需要 Obsidian 桌面版 1.5.0 或以上版本。在[社区插件市场](https://community.obsidian.md/plugins/logic-schematic)安装并启用 Logic Schematic，或按照以下步骤手动安装。

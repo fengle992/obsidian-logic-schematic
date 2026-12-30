@@ -12,10 +12,10 @@ function parseRef(raw) {
     wiki: "[[" + target + (alias ? "|" + alias : "") + "]]",
   };
 }
-function refField(p, v, value, save) {
+function refField(p, v, value, save, caption = "引用笔记") {
   const initial = parseRef(value)?.wiki || value || "";
   const root = p.createDiv("obl-ref");
-  const label = root.createEl("label", { text: tr("引用笔记") });
+  const label = root.createEl("label", { text: tr(caption) });
   const input = label.createEl("input", {
     placeholder: tr("[[笔记名称]]"),
     attr: {

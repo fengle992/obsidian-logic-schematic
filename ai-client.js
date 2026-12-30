@@ -53,7 +53,7 @@ function secretId(url) {
       .slice(0, 24)
   );
 }
-function ask(config, token, ctx, signal) {
+function ask(config, token, ctx, signal, usage) {
   const url = endpoint(config.aiUrl);
   const body = JSON.stringify({
     model: config.aiModel,
@@ -106,8 +106,10 @@ function ask(config, token, ctx, signal) {
         res.on("error", reject);
         res.on("end", () => {
           try {
-            const raw = JSON.parse(Buffer.concat(chunks).toString("utf8"))
-              .choices[0].message.content;
+            const response = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+            if (Number.isFinite(response.usage?.total_tokens))
+              usage?.(response.usage.total_tokens);
+            const raw = response.choices[0].message.content;
             if (typeof raw !== "string") throw Error();
             resolve(raw);
           } catch {

@@ -14,6 +14,7 @@ function bridge(p, base) {
   function invoke(name, args, valid) {
     const job = queue.then(() => {
       if (!valid() || !server?.listening) throw Error("MCP connection closed");
+      p.signalHub?.monitor?.event("MCP · " + name);
       return dispatch(p, name, args, base);
     });
     queue = job.catch(() => {});
@@ -57,21 +58,24 @@ function bridge(p, base) {
           return c.destroy();
         }
         if (msg.token !== key || key !== token) return c.destroy();
-        queue = queue
-          .then(async () => {
-            if (c.destroyed || token !== key) return;
-            try {
-              const result = await invoke(
-                msg.name,
-                msg.args,
-                () => !c.destroyed && token === key,
-              );
-              c.end(JSON.stringify({ result }));
-            } catch (e) {
-              c.end(JSON.stringify({ error: e.message.slice(0, 1600), currentRevision: e.currentRevision }));
-            }
-          })
-          .catch(() => c.destroy());
+        void (async () => {
+          if (c.destroyed || token !== key) return;
+          try {
+            const result = await invoke(
+              msg.name,
+              msg.args,
+              () => !c.destroyed && token === key,
+            );
+            c.end(JSON.stringify({ result }));
+          } catch (e) {
+            c.end(
+              JSON.stringify({
+                error: e.message.slice(0, 1600),
+                currentRevision: e.currentRevision,
+              }),
+            );
+          }
+        })().catch(() => c.destroy());
       });
     }));
     srv.on("error", (e) => {
@@ -97,6 +101,7 @@ function bridge(p, base) {
   return {
     start,
     stop,
+    web,
     get running() {
       return Boolean(server?.listening);
     },

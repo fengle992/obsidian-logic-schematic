@@ -150,7 +150,13 @@ async function run(d, ids, refs, ask, progress = () => {}) {
             ),
           );
         progress(n);
-        const result = parseAnswer(await ask(ctx));
+        let tokens;
+        const result = parseAnswer(
+          await ask(ctx, (count) => {
+            tokens = count;
+          }),
+        );
+        if (tokens != null) result.tokens = tokens;
         n.ai.result = {
           ...result,
           signature: signature(ctx),

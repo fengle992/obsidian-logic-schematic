@@ -12,6 +12,9 @@ class Hub {
     this.app = app;
     this.plugin = plugin;
     this.graphs = new Map();
+    this.samples = new Map();
+    this.invalid = new Set();
+    this.monitor = new (require("./monitor").Monitor)(this);
     this.results = new Map();
     this.runtime = new Map(app.loadLocalStorage("ls-trigger-times") || []);
     this.listeners = new Set();
@@ -25,6 +28,7 @@ class Hub {
     const remove = (path) => {
       this.versions.delete(path);
       this.graphs.delete(path);
+      this.invalid.delete(path);
       this.schedule();
     };
     for (const event of ["create", "modify"])
@@ -59,7 +63,9 @@ class Hub {
       const files = app.vault.getFiles().filter(isGraph);
       for (let i = 0; i < files.length && !this.closed; i += 12)
         await Promise.all(files.slice(i, i + 12).map((f) => this.read(f)));
+      if (this.closed) return;
       this.ready = true;
+      for (const fn of this.listeners) fn();
       this.schedule();
     });
   }
@@ -80,16 +86,13 @@ class Hub {
       d = null;
     }
     if (this.closed || this.versions.get(path) !== ticket) return;
-    if (
-      d?.nodes.some(
-        (n) =>
-          ports.output(d, n) ||
-          (require("./timer").isTimer(d, n) &&
-            require("./trigger").controlled(d, n)),
-      )
-    )
+    if (d) {
       this.graphs.set(path, d);
-    else this.graphs.delete(path);
+      this.invalid.delete(path);
+    } else {
+      this.graphs.delete(path);
+      this.invalid.add(path);
+    }
     this.schedule();
   }
   schedule() {
@@ -118,12 +121,14 @@ class Hub {
         }
 
     const old = this.results;
+    this.samples = new Map();
     this.results = ports.compute(
       this.graphs,
       (d, path) =>
         resolve(this.app, path, d, this.plugin.settings.titleLinks, true, now),
       (d, refs, path) => {
         const result = evaluate(d, refs);
+        this.samples.set(path, { d, refs, ...result });
         for (const [nodeId, rt] of result.timers) {
           const n = d.nodes.find((n) => n.id === nodeId),
             s = clock.effectiveState(n, rt, now);
@@ -174,6 +179,8 @@ class Hub {
         this.send(key);
         this.bind(key, null);
       }
+    this.monitor.record(now);
+    for (const fn of this.dashboardListeners || []) fn();
     if (
       runtimeChanged ||
       JSON.stringify([...old]) !== JSON.stringify([...this.results])

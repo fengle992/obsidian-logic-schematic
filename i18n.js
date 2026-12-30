@@ -54,6 +54,8 @@ const en = {
   点阵: "Dots",
   方格: "Grid",
   空白: "Blank",
+  已有引用: "Existing reference",
+  在标题中插入笔记链接: "Insert note link in title",
   引用笔记: "Note reference",
   "[[笔记名称]]": "[[Note name]]",
   请输入一条有效的笔记引用: "Enter one valid note reference",
