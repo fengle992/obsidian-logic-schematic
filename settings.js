@@ -97,6 +97,7 @@ class SettingsTab extends PluginSettingTab {
               this.display();
             }),
         );
+      require("./mcp-guide").render(c, p);
       new Setting(c)
         .setName(tr("通用 MCP 配置") + " (Stdio)")
         .setDesc(p.mcpError || tr("需要 Node.js 18+，使用时请保持本库打开。"))
