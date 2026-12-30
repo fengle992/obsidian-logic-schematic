@@ -864,7 +864,7 @@ class Logic extends TextFileView {
       });
       const hit = line.cloneNode();
       hit.setAttribute("stroke", "transparent");
-      hit.setAttribute("stroke-width", 16);
+      hit.setAttribute("stroke-width", groups.size ? 7 : 16);
       hit.removeAttribute("stroke-dasharray");
       hit.style.cursor = "pointer";
       hit.createSvg("title", {
@@ -878,6 +878,20 @@ class Logic extends TextFileView {
         this.multi = [];
         this.highlight();
         this.show(5);
+      };
+      hit.onmouseenter = () => {
+        for (const [wire, , , tip] of this.edgeEls) {
+          wire.style.opacity = tip.style.opacity = wire === line ? "1" : "0.16";
+        }
+        line.style.strokeWidth = "4";
+        for (const id of [a,b]) this.cards.get(id)?.addClass("obl-traced");
+      };
+      hit.onmouseleave = () => {
+        for (const [wire, , , tip] of this.edgeEls) {
+          wire.style.opacity = tip.style.opacity = "";
+        }
+        line.style.strokeWidth = "";
+        for (const id of [a,b]) this.cards.get(id)?.removeClass("obl-traced");
       };
       hit.onclick = choose;
       const edge = [a, b, meta];

@@ -1,10 +1,10 @@
 {
   "name": "logic-schematic",
-  "version": "0.18.3",
+  "version": "0.18.4",
   "description": "",
   "main": "src.js",
   "scripts": {
-    "test": "node layout.test.js && node trim-detours.test.js && node crossings.test.js && node hierarchy.test.js && node logic.test.js && node ai-role.test.js && node mcp-graph.test.js && node mcp-http.test.js && node monitor.test.js && node graph-templates.test.js && node mcp-guide.test.js",
+    "test": "node layout.test.js && node trim-detours.test.js && node grouped-routes.test.js && node crossings.test.js && node hierarchy.test.js && node logic.test.js && node ai-role.test.js && node mcp-graph.test.js && node mcp-http.test.js && node monitor.test.js && node graph-templates.test.js && node mcp-guide.test.js",
     "build": "node build.cjs"
   },
   "keywords": [],

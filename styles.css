@@ -947,3 +947,5 @@
 .lst-head .lst-delete{color:var(--text-muted)}
 .lst-head .lst-delete:hover{color:var(--text-error)}
 .lst-none{grid-column:1/-1;padding:30px 0;text-align:center}
+
+.obl .obl-card.obl-traced { outline: 3px solid var(--interactive-accent); outline-offset: 3px; }
