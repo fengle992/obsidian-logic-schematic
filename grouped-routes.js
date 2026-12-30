@@ -17,20 +17,38 @@ module.exports = function groupedRoutes(g, d) {
     rows.set(key, Math.max(rows.get(key) || 0, depth));
     ports.set(n.id, { box, depth, n, ins: [], outs: [] });
   }
+  const ranks = [...rows.keys()].sort((a, b) => a - b);
+  const index = new Map(ranks.map((r, i) => [r, i]));
   for (const [a, b] of d.edges) {
     const edge = g.edge(a, b),
       p = edge.points;
-    if (p.length < 3) continue;
+    const source = ports.get(a).box,
+      target = ports.get(b).box;
+    const adjacent =
+      index.get(u(target)) === index.get(u(source)) + 1 &&
+      u(target) - rows.get(u(target)) - u(source) - rows.get(u(source)) >= 24;
+    if (!adjacent && p.length < 3) continue;
+    let first;
     for (const side of [1, -1]) {
       const port = ports.get(side === 1 ? a : b),
-        next = side === 1 ? p[1] : p.at(-2);
+        next = adjacent
+          ? side === 1
+            ? target
+            : source
+          : side === 1
+            ? p[1]
+            : p.at(-2);
       const row = u(port.box),
         limit = row + side * rows.get(row);
       if (side * (u(next) - limit) < 8) continue;
       const list = side === 1 ? port.outs : port.ins;
       const t = { port, edge, side, next, limit, list };
+      if (adjacent) {
+        if (side === 1) first = t;
+        else first.destination = t;
+      }
       list.push(t);
-      tasks.push(t);
+      if (!adjacent || side === 1) tasks.push(t);
     }
   }
   for (const port of ports.values())
@@ -48,6 +66,10 @@ module.exports = function groupedRoutes(g, d) {
         t.start = xy(u(port.box) + t.side * port.depth * factor, t.x);
       });
     }
+  // Between consecutive ranks there is no intervening card. Discard all
+  // compound-group waypoints and use the actual ports for both ends.
+  for (const t of tasks)
+    if (t.destination) t.next = xy(t.destination.limit, t.destination.x);
   const strips = new Map();
   // Longer spans leave the source rank sooner, nested routes get separate lanes.
   tasks.sort((a, b) => Math.abs(v(b.next) - b.x) - Math.abs(v(a.next) - a.x));
@@ -55,7 +77,7 @@ module.exports = function groupedRoutes(g, d) {
     const { edge, side, next, limit, x, start } = t;
     const end = v(next);
     if (Math.abs(end - x) > 3) {
-      const key = side + ":" + limit;
+      const key = (t.destination ? "direct" : side) + ":" + limit;
       if (!strips.has(key)) strips.set(key, []);
       const lanes = strips.get(key);
       const low = Math.min(x, end),
@@ -72,13 +94,27 @@ module.exports = function groupedRoutes(g, d) {
       t.lanes = lanes;
     }
   }
-  for (const { edge, side, next, limit, x, start, lane, lanes } of tasks) {
+  for (const {
+    edge,
+    side,
+    next,
+    limit,
+    x,
+    start,
+    lane,
+    lanes,
+    destination,
+  } of tasks) {
     const path = [start];
     if (lanes) {
       const y = limit + ((u(next) - limit) * (lane + 1)) / (lanes.length + 1);
       path.push(xy(y, x), xy(y, v(next)));
     }
-    if (side === 1) edge.points.splice(0, 1, ...path);
+    if (destination) {
+      if (!lanes)
+        path.push(xy((limit + destination.limit) / 2, (x + destination.x) / 2));
+      edge.points = [...path, destination.start];
+    } else if (side === 1) edge.points.splice(0, 1, ...path);
     else edge.points.splice(-1, 1, ...path.reverse());
   }
 };
