@@ -88,4 +88,4 @@ function improve(g, d, forward) {
     }
   }
 }
-module.exports = { improve, crossings, clear };
+module.exports = { improve, crossings, clear, meet };

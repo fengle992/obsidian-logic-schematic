@@ -7,6 +7,7 @@ function layout(g, d, previous, increment) {
   forwardLayout(g, forward, previous, increment);
   require("./crossings").improve(g, forward, forwardLayout);
   require("./hierarchy")(g, forward);
+  require("./trim-detours")(g, forward);
   const horizontal = ["LR", "RL"].includes(d.dir);
   backs.forEach(([a, b], i) => {
     const start = g.node(a),
