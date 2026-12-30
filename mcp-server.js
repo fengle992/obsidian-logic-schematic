@@ -1,5 +1,7 @@
+const { instructions, tips, examples } = require("./mcp-workflow");
 const { Server } = require("@modelcontextprotocol/sdk/server/index.js");
 const {
+  ListPromptsRequestSchema, GetPromptRequestSchema, McpError, ErrorCode,
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } = require("@modelcontextprotocol/sdk/types.js");
@@ -8,7 +10,7 @@ const tools = require("./mcp-tools");
 const catalog = Object.entries(tools).map(
   ([name, [description, schema, write]]) => ({
     name,
-    description,
+    description: tips[name] ? description + " " + tips[name] : description,
     inputSchema: z.toJSONSchema(schema, { target: "draft-7", io: "input" }),
     annotations: {
       readOnlyHint: !write,
@@ -81,8 +83,19 @@ function diagnostic(err) {
 module.exports = function makeServer(request, version) {
   const server = new Server(
     { name: "logic-schematic", title: "Logic Schematic", version },
-    { capabilities: { tools: {} } },
+    { instructions, capabilities: { tools: {}, prompts: {} } },
   );
+  const prompts = [
+    { name: "analyze-graph", description: "Analyze the active graph and simulate bottlenecks without saving." },
+    { name: "analyze-graph-zh", description: "分析当前图的瓶颈并模拟改善，不修改原图。" }
+  ];
+  server.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts }));
+  server.setRequestHandler(GetPromptRequestSchema, async ({ params }) => {
+    if (!prompts.some(p => p.name === params.name))
+      throw new McpError(ErrorCode.InvalidParams, "Unknown prompt");
+    const example = examples[params.name.endsWith("-zh") ? "zh" : "en"];
+    return { messages: [{ role: "user", content: { type: "text", text: example } }] };
+  });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: catalog,
   }));

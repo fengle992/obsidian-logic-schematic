@@ -130,7 +130,17 @@ async function test() {
         requestInit: { headers },
       }),
     );
-    assert.equal((await client.listTools()).tools.length, 8);
+    const catalog = (await client.listTools()).tools;
+    assert.equal(catalog.length, 8);
+    assert.match(client.getInstructions(), /simulate_graph/);
+    assert.match(catalog.find(t => t.name === "simulate_graph").description, /downstream output/);
+    const { prompts } = await client.listPrompts();
+    assert.equal(prompts.length, 2);
+    for (const {name} of prompts) {
+      const result = await client.getPrompt({name});
+      assert.match(result.messages[0].content.text, /Logic Schematic/);
+    }
+    await assert.rejects(client.getPrompt({name:"missing"}), /Unknown prompt/);
     assert.equal(
       (await client.callTool({ name: "list_graphs", arguments: {} }))
         .structuredContent.mode,
